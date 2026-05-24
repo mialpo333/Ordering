@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schwaben Stuben - Bestellung</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif;
+            background: #000;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #6b7d5c;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            padding: 20px 15px;
+            text-align: center;
+            color: white;
+        }
+        h1 { font-size: 32px; letter-spacing: 3px; margin-bottom: 5px; }
+        .subtitle { font-size: 11px; font-style: italic; margin-bottom: 20px; }
+        .main-title { font-size: 40px; font-weight: bold; margin: 15px 0 5px; }
+        .date { font-size: 14px; margin-bottom: 3px; }
+        .time { font-size: 11px; margin-bottom: 20px; }
+        
+        /* Menu Items */
+        .menu-items {
+            padding: 0 15px;
+        }
+        .menu-item {
+            background: rgba(90, 107, 77, 0.3);
+            margin: 12px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .item-left {
+            flex: 1;
+        }
+        .item-name { font-size: 20px; font-weight: bold; margin-bottom: 3px; }
+        .item-price { font-size: 14px; opacity: 0.9; }
+        .item-desc { font-size: 11px; opacity: 0.85; line-height: 1.3; margin-bottom: 10px; }
+        
+        /* Add/Quantity Controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .add-btn {
+            background: white;
+            color: #6b7d5c;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .add-btn:active {
+            opacity: 0.7;
+        }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+        .qty-btn {
+            background: #6b7d5c;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .qty-btn:active {
+            opacity: 0.7;
+        }
+        .qty-display {
+            font-weight: bold;
+            color: #6b7d5c;
+            min-width: 30px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        /* Cart Summary */
+        .cart-summary {
+            background: rgba(0,0,0,0.3);
+            margin: 20px 15px;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+        .cart-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .cart-items {
+            margin-bottom: 15px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .cart-item-name { font-size: 14px; }
+        .cart-item-qty { opacity: 0.8; font-size: 12px; }
+        .cart-item-price { font-weight: bold; }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .total-price { font-size: 28px; color: #fff; }
+        
+        .order-btn {
+            width: 100%;
+            background: white;
+            color: #6b7d5c;
+            border: none;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .order-btn:active {
+            opacity: 0.7;
+        }
+        .order-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.7;
+            font-size: 14px;
+        }
+        
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            margin: 20px;
+        }
+        .modal-title {
+            color: #6b7d5c;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #6b7d5c;
+        }
+        .time-slots {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .time-slot {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .time-slot:active {
+            transform: scale(0.95);
+        }
+        .time-slot:hover {
+            border-color: #6b7d5c;
+            background: #f5f5f5;
+        }
+        .time-slot.selected {
+            border-color: #6b7d5c;
+            background: #6b7d5c;
+            color: white;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .modal-btn:active {
+            opacity: 0.7;
+        }
+        .modal-btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+        .modal-btn-send {
+            background: #6b7d5c;
+            color: white;
+        }
+        .modal-btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Footer */
+        .footer {
+            color: white;
+            text-align: center;
+            padding: 20px 15px 30px;
+        }
+        .footer-title { font-size: 16px; font-style: italic; margin-bottom: 8px; }
+        .footer-text { font-size: 11px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>SCHWABEN<br>STUBEN</h1>
+            <div class="subtitle">OIFACH SCHWÄBISCH.</div>
+            <div class="main-title">MITTAGSTISCH</div>
+            <div class="date">13.01. – 16.01.2026</div>
+            <div class="time">12:00 - 14:00 UHR</div>
+        </div>
+        
+        <!-- Menu Items -->
+        <div class="menu-items">
+            <!-- Schnitzel -->
+            <div class="menu-item">
+                <div class="item-header">
+                    <div class="item-left">
+                        <div class="item-name">SCHNITZEL</div>
+                        <div class="item-price">14.80€</div>
+                    </div>
+                </div>
+                <div class="item-desc">Landschwein / Pilzrahmsosse / Kartoffelkroketten</div>
+                <div class="controls" id="ctrl-1">
+                    <button class="add-btn" onclick="addItem(1)">+ Hinzufügen</button>
+                </div>
+            </div>
+            
+            <!-- Braten -->
+            <div class="menu-item">
+                <div class="item-header">
+                    <div class="item-left">
+                        <div class="item-name">BRATEN</div>
+                        <div class="item-price">13.80€</div>
+                    </div>
+                </div>
+                <div class="item-desc">Landschwein / Bratensosse / Kartoffelsalat</div>
+                <div class="controls" id="ctrl-2">
+                    <button class="add-btn" onclick="addItem(2)">+ Hinzufügen</button>
+                </div>
+            </div>
+            
+            <!-- Fleischküchle -->
+            <div class="menu-item">
+                <div class="item-header">
+                    <div class="item-left">
+                        <div class="item-name">FLEISCHKÜCHLE</div>
+                        <div class="item-price">14.00€</div>
+                    </div>
+                </div>
+                <div class="item-desc">Geflügel / Schmorsosse / Rotkraut / Knödelscheiben</div>
+                <div class="controls" id="ctrl-3">
+                    <button class="add-btn" onclick="addItem(3)">+ Hinzufügen</button>
+                </div>
+            </div>
+            
+            <!-- Vegi -->
+            <div class="menu-item">
+                <div class="item-header">
+                    <div class="item-left">
+                        <div class="item-name">VEGI 🌱</div>
+                        <div class="item-price">11.80€</div>
+                    </div>
+                </div>
+                <div class="item-desc">Falafel / Kräuterdip / Kürbis-Karottengemüse</div>
+                <div class="controls" id="ctrl-4">
+                    <button class="add-btn" onclick="addItem(4)">+ Hinzufügen</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+            <div class="cart-title">🛒 IHRE BESTELLUNG</div>
+            <div id="cart-content">
+                <div class="empty-cart">Noch keine Gerichte ausgewählt.<br>Klicken Sie auf "+ Hinzufügen"</div>
+            </div>
+            <button class="order-btn" id="order-btn" type="button" disabled>
+                <span>📱</span>
+                <span>Per WhatsApp bestellen</span>
+            </button>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-title">NICHTS PASSENDES DABEI?</div>
+            <div class="footer-text">Dann ganz entspannt von unserer Speisekarte bestellen.</div>
+        </div>
+    </div>
+    
+    <!-- Order Form Modal -->
+    <div class="modal-backdrop" id="modal">
+        <div class="modal">
+            <div class="modal-title">📝 Bestellung abschließen</div>
+            
+            <div class="form-group">
+                <label class="form-label">Ihr Name *</label>
+                <input type="text" class="form-input" id="customer-name" placeholder="z.B. Max Mustermann" />
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Abholzeit *</label>
+                <div class="time-slots">
+                    <button type="button" class="time-slot" data-time="12:00">12:00</button>
+                    <button type="button" class="time-slot" data-time="12:30">12:30</button>
+                    <button type="button" class="time-slot" data-time="13:00">13:00</button>
+                    <button type="button" class="time-slot" data-time="13:30">13:30</button>
+                </div>
+                <input type="text" class="form-input" id="pickup-time" placeholder="Oder eigene Zeit eingeben" style="margin-top: 10px;" />
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" id="cancel-btn" type="button">Abbrechen</button>
+                <button class="modal-btn modal-btn-send" id="send-btn" type="button">Jetzt bestellen 📱</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const items = {
+            1: { name: 'SCHNITZEL', desc: 'Landschwein / Pilzrahmsosse / Kartoffelkroketten', price: 14.80 },
+            2: { name: 'BRATEN', desc: 'Landschwein / Bratensosse / Kartoffelsalat', price: 13.80 },
+            3: { name: 'FLEISCHKÜCHLE', desc: 'Geflügel / Schmorsosse / Rotkraut / Knödelscheiben', price: 14.00 },
+            4: { name: 'VEGI', desc: 'Falafel / Kräuterdip / Kürbis-Karottengemüse', price: 11.80, vegi: true }
+        };
+        
+        let cart = {};
+        let selectedTime = '';
+        
+        function addItem(id) {
+            cart[id] = 1;
+            updateUI();
+        }
+        
+        function changeQty(id, delta) {
+            cart[id] = (cart[id] || 0) + delta;
+            if (cart[id] <= 0) {
+                delete cart[id];
+            }
+            updateUI();
+        }
+        
+        function selectTime(time) {
+            selectedTime = time;
+            document.getElementById('pickup-time').value = time;
+            
+            // Update visual selection
+            const slots = document.querySelectorAll('.time-slot');
+            slots.forEach(slot => {
+                if (slot.textContent === time) {
+                    slot.classList.add('selected');
+                } else {
+                    slot.classList.remove('selected');
+                }
+            });
+            
+            checkFormValid();
+        }
+        
+        function checkFormValid() {
+            const name = document.getElementById('customer-name').value.trim();
+            const time = document.getElementById('pickup-time').value.trim();
+            const sendBtn = document.getElementById('send-btn');
+            
+            sendBtn.disabled = !(name && time);
+        }
+        
+        function openModal() {
+            document.getElementById('modal').classList.add('open');
+            // Reset form
+            document.getElementById('customer-name').value = '';
+            document.getElementById('pickup-time').value = '';
+            selectedTime = '';
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            checkFormValid();
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.remove('open');
+        }
+        
+        function confirmOrder() {
+            const name = document.getElementById('customer-name').value.trim();
+            const time = document.getElementById('pickup-time').value.trim();
+            
+            if (!name || !time) {
+                alert('Bitte füllen Sie alle Felder aus.');
+                return;
+            }
+            
+            sendOrder(name, time);
+        }
+        
+        function updateUI() {
+            // Update control buttons
+            for (let id in items) {
+                const ctrl = document.getElementById('ctrl-' + id);
+                ctrl.innerHTML = ''; // Clear first
+                
+                if (cart[id]) {
+                    // Create quantity controls
+                    const qtyDiv = document.createElement('div');
+                    qtyDiv.className = 'qty-controls';
+                    
+                    const minusBtn = document.createElement('button');
+                    minusBtn.className = 'qty-btn';
+                    minusBtn.textContent = '−';
+                    minusBtn.type = 'button';
+                    minusBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        changeQty(id, -1);
+                    });
+                    
+                    const qtySpan = document.createElement('span');
+                    qtySpan.className = 'qty-display';
+                    qtySpan.textContent = cart[id];
+                    
+                    const plusBtn = document.createElement('button');
+                    plusBtn.className = 'qty-btn';
+                    plusBtn.textContent = '+';
+                    plusBtn.type = 'button';
+                    plusBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        changeQty(id, 1);
+                    });
+                    
+                    qtyDiv.appendChild(minusBtn);
+                    qtyDiv.appendChild(qtySpan);
+                    qtyDiv.appendChild(plusBtn);
+                    ctrl.appendChild(qtyDiv);
+                } else {
+                    // Create add button
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'add-btn';
+                    addBtn.textContent = '+ Hinzufügen';
+                    addBtn.type = 'button';
+                    addBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        addItem(id);
+                    });
+                    ctrl.appendChild(addBtn);
+                }
+            }
+            
+            // Update cart summary
+            const content = document.getElementById('cart-content');
+            const orderBtn = document.getElementById('order-btn');
+            
+            const count = Object.keys(cart).length;
+            
+            if (count === 0) {
+                content.innerHTML = '<div class="empty-cart">Noch keine Gerichte ausgewählt.<br>Klicken Sie auf "+ Hinzufügen"</div>';
+                orderBtn.disabled = true;
+            } else {
+                let html = '<div class="cart-items">';
+                let total = 0;
+                
+                for (let id in cart) {
+                    const item = items[id];
+                    const qty = cart[id];
+                    const itemTotal = item.price * qty;
+                    total += itemTotal;
+                    
+                    html += '<div class="cart-item">';
+                    html += '<div>';
+                    html += '<div class="cart-item-name">' + qty + 'x ' + item.name + (item.vegi ? ' 🌱' : '') + '</div>';
+                    html += '<div class="cart-item-qty">' + item.desc + '</div>';
+                    html += '</div>';
+                    html += '<div class="cart-item-price">' + itemTotal.toFixed(2) + '€</div>';
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+                html += '<div class="total-row"><div>GESAMT:</div><div class="total-price">' + total.toFixed(2) + '€</div></div>';
+                
+                content.innerHTML = html;
+                orderBtn.disabled = false;
+            }
+        }
+        
+        function sendOrder(name, time) {
+            let msg = 'NEUE BESTELLUNG - MITTAGSTISCH\n\n';
+            let total = 0;
+            
+            for (let id in cart) {
+                const item = items[id];
+                const qty = cart[id];
+                const itemTotal = item.price * qty;
+                total += itemTotal;
+                
+                msg += qty + 'x ' + item.name + '\n';
+                msg += item.desc + '\n';
+                msg += itemTotal.toFixed(2) + ' EUR\n\n';
+            }
+            
+            msg += 'Gesamt: ' + total.toFixed(2) + ' EUR\n\n';
+            msg += 'Abholzeit: ' + time + '\n';
+            msg += 'Name: ' + name;
+            
+            const url = 'https://wa.me/491734324582?text=' + encodeURIComponent(msg);
+            window.open(url, '_blank');
+            
+            // Close modal
+            closeModal();
+        }
+        
+        // Add event listeners
+        document.getElementById('customer-name').addEventListener('input', checkFormValid);
+        document.getElementById('pickup-time').addEventListener('input', function() {
+            selectedTime = this.value;
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            checkFormValid();
+        });
+        
+        // Add order button listener
+        document.getElementById('order-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!this.disabled) {
+                openModal();
+            }
+        });
+        
+        // Add modal button listeners
+        document.getElementById('cancel-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            closeModal();
+        });
+        
+        document.getElementById('send-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!this.disabled) {
+                confirmOrder();
+            }
+        });
+        
+        // Close modal when clicking backdrop
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        // Add time slot click listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const timeSlots = document.querySelectorAll('.time-slot');
+            timeSlots.forEach(function(slot) {
+                slot.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const time = this.getAttribute('data-time');
+                    selectTime(time);
+                });
+                // Also add touch event for iOS
+                slot.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const time = this.getAttribute('data-time');
+                    selectTime(time);
+                });
+            });
+        });
+        
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
